@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin Panel</title>
+  <style>
+    body{font-family:Arial;padding:20px;max-width:900px;margin:auto}
+    input{padding:8px;margin:6px}
+    button{padding:8px;margin-left:6px}
+    pre{background:#f4f4f4;padding:10px}
+  </style>
+</head>
+<body>
+  <h2>Admin Panel</h2>
+
+  <div>
+    <label>Admin Password</label><br>
+    <input id="pass" placeholder="admin password">
+  </div>
+
+  <h3>Generate Key</h3>
+  <div>
+    <label>Expiry days</label>
+    <input id="days" value="30" type="number" min="1" style="width:100px">
+    <button onclick="gen()">Generate</button>
+  </div>
+  <p id="genRes"></p>
+
+  <hr>
+
+  <h3>Manage Devices</h3>
+  <div>
+    <label>Device ID</label>
+    <input id="device" placeholder="device id to remove">
+    <button onclick="removeDevice()">Remove Device</button>
+    <button onclick="logoutAll()">Logout All</button>
+    <button onclick="listDevices()">List Devices</button>
+  </div>
+
+  <pre id="devicesOut">Devices will appear here</pre>
+
+<script>
+  async function gen(){
+    const pass = document.getElementById('pass').value.trim();
+    const days = document.getElementById('days').value.trim() || '30';
+    if (!pass) { alert('Enter admin password'); return; }
+    const res = await fetch(`/api/generate?pass=${encodeURIComponent(pass)}&days=${encodeURIComponent(days)}`);
+    const j = await res.json();
+    document.getElementById('genRes').innerText = JSON.stringify(j, null, 2);
+  }
+
+  async function removeDevice(){
+    const pass = document.getElementById('pass').value.trim();
+    const device = document.getElementById('device').value.trim();
+    if (!pass) { alert('Enter admin password'); return; }
+    if (!device) { alert('Enter device id'); return; }
+    const res = await fetch(`/api/devices?action=remove&pass=${encodeURIComponent(pass)}&device=${encodeURIComponent(device)}`);
+    const j = await res.json();
+    alert(j.message || JSON.stringify(j));
+  }
+
+  async function logoutAll(){
+    const pass = document.getElementById('pass').value.trim();
+    if (!pass) { alert('Enter admin password'); return; }
+    const res = await fetch(`/api/devices?action=logoutAll&pass=${encodeURIComponent(pass)}`);
+    const j = await res.json();
+    alert(j.message || JSON.stringify(j));
+  }
+
+  async function listDevices(){
+    const pass = document.getElementById('pass').value.trim();
+    if (!pass) { alert('Enter admin password'); return; }
+    const res = await fetch(`/api/devices?action=list&pass=${encodeURIComponent(pass)}`);
+    const j = await res.json();
+    document.getElementById('devicesOut').innerText = JSON.stringify(j, null, 2);
+  }
+</script>
+
+</body>
+</html>

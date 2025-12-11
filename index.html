@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Key Verification</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;padding:20px;max-width:720px;margin:auto}
+    input{padding:8px;margin:6px 0;width:60%}
+    button{padding:8px}
+    .ok{color:green} .err{color:red}
+  </style>
+</head>
+<body>
+  <h2>Verify Key</h2>
+  <div>
+    <label>Key</label><br>
+    <input id="key" placeholder="XIRUS-XXXX-XXXX-XXXX">
+  </div>
+  <div>
+    <label>Device ID (optional)</label><br>
+    <input id="device" placeholder="device-unique-id">
+  </div>
+  <div>
+    <button onclick="doVerify()">Verify</button>
+  </div>
+
+  <p id="result"></p>
+
+  <script>
+    async function doVerify(){
+      const key = document.getElementById('key').value.trim();
+      const device = document.getElementById('device').value.trim();
+
+      if (!key) { document.getElementById('result').innerHTML = '<span class="err">Enter key</span>'; return; }
+
+      let url = '/api/verify?key=' + encodeURIComponent(key);
+      if (device) url += '&device=' + encodeURIComponent(device);
+
+      const res = await fetch(url);
+      const j = await res.json();
+      if (j.success) {
+        document.getElementById('result').innerHTML = '<span class="ok">' + j.message + '</span>';
+      } else {
+        document.getElementById('result').innerHTML = '<span class="err">' + j.message + '</span>';
+      }
+    }
+  </script>
+</body>
+</html>
